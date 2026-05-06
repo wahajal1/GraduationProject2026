@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تقديماتي - تتبع آمن لطلبات التوظيف</title>
+    <link rel="stylesheet" href="/src/style.css">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div id="app">
+        <!-- Global Loading Overlay -->
+        <div id="global-loader" class="loading-overlay">
+            <div class="loader-content">
+                <div class="spinner"></div>
+                <p>جاري التحميل...</p>
+            </div>
+        </div>
+
+        <!-- Auth Page -->
+        <div id="auth-page" class="auth-center fade-in">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <div class="auth-logo">
+                        <i data-lucide="shield-check" style="width: 2.5rem; height: 2.5rem;"></i>
+                    </div>
+                    <h1>تقديماتي</h1>
+                    <p class="text-muted text-sm">تتبع آمن لطلبات التوظيف</p>
+                </div>
+
+                <form id="auth-form" class="space-y-4">
+    <div id="name-field" class="form-group" style="display: none;">
+        <label class="label">الاسم الكامل</label>
+        <input type="text" name="name" id="auth-name" class="input" placeholder="أحمد محمد">
+    </div>
+
+    <div class="form-group">
+        <label class="label">البريد الإلكتروني</label>
+        <input type="email" id="auth-email" name="email" class="input" placeholder="name@company.com">
+    </div>
+
+    <div id="password-field" class="form-group">
+        <label class="label">كلمة المرور</label>
+        <input type="password" id="auth-password" name="password" minlength="6" class="input" placeholder="••••••••">
+    </div>
+
+    <div id="otp-field" class="form-group" style="display: none;">
+        <label class="label">رمز التحقق (OTP)</label>
+        <input type="text" id="auth-otp" name="otp" class="input" placeholder="123456">
+    </div>
+
+    <div id="auth-error" style="color: #ef4444; font-size: 0.875rem; display: none; margin-top: 0.5rem;"></div>
+
+    <button type="submit" id="auth-submit-btn" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 0.75rem;">
+        تسجيل الدخول
+    </button>
+</form>
+<div id="forgot-password-box" style="display: none; margin-top: 1rem;">
+    <div class="form-group">
+        <label class="label">البريد الإلكتروني</label>
+        <input type="email" id="forgot-email" class="input" placeholder="name@company.com">
+    </div>
+    <div id="forgot-password-message" style="display:none; font-size:0.875rem; margin-bottom:0.75rem;"></div>
+    <button type="button" id="send-reset-btn" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 0.75rem;">
+        إرسال رابط تغيير كلمة المرور
+    </button>
+
+    <button type="button" id="back-to-login-btn" class="btn" style="margin-top: 0.75rem; color: var(--primary); width: 100%; justify-content: center;">
+        الرجوع لتسجيل الدخول
+    </button>
+</div>
+
+<div id="reset-password-box" style="display: none; margin-top: 1rem;">
+    <div id="reset-password-message" style="display: none; font-size: 0.875rem; margin-top: 0.5rem;"></div>
+    <div class="form-group">
+        <label class="label">كلمة المرور الجديدة</label>
+        <input type="password" id="new-password" class="input" placeholder="••••••••" minlength="6">
+    </div>
+<div class="form-group">
+    <label class="label">تأكيد كلمة المرور الجديدة</label>
+    <input type="password" id="confirm-new-password" class="input" placeholder="••••••••" minlength="6">
+</div>
+    <button type="button" id="update-password-btn" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 0.75rem;">
+        تحديث كلمة المرور
+    </button>
+
+    <button type="button" id="back-login-after-reset-btn" class="btn" style="margin-top: 0.75rem; color: var(--primary); width: 100%; justify-content: center;">
+        الرجوع لتسجيل الدخول
+    </button>
+</div>
+<div style="margin-top: 1.5rem; text-align: center;">
+    <button id="toggle-forgotpassword-btn" type="button" class="btn"
+        style="color: var(--primary); font-size: 0.875rem; background: transparent; cursor: pointer; width: 100%; justify-content: center;">
+        هل نسيت كلمة المرور؟
+    </button>
+</div>
+
+<div style="margin-top: 1.5rem; text-align: center;">
+    <button id="toggle-auth-btn" type="button" class="btn"
+        style="color: var(--primary); font-size: 0.875rem; background: transparent; cursor: pointer; width: 100%; justify-content: center;">
+        ليس لديك حساب؟ سجل الآن
+    </button>
+</div>
+</div>
+</div>
+        <!-- Main App Layout -->
+        <div id="main-layout" class="app-container" style="display: none;">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="logo-area">
+                    <div class="icon-box">
+                        <i data-lucide="shield-check" style="width: 1.25rem; height: 1.25rem;"></i>
+                    </div>
+                    <span class="font-bold" style="font-size: 1.25rem;">تقديماتي</span>
+                </div>
+
+                <nav class="nav-list">
+                    <button data-tab="dashboard" type="button" class="nav-item active tab-btn">
+                        <i data-lucide="layout-dashboard" style="width: 1.25rem; height: 1.25rem;"></i>
+                        لوحة التحكم
+                    </button>
+                    <button data-tab="applications" type="button" class="nav-item tab-btn">
+                        <i data-lucide="briefcase" style="width: 1.25rem; height: 1.25rem;"></i>
+                        التقديمات
+                    </button>
+                    <button data-tab="chat" type="button" class="nav-item tab-btn">
+                        <i data-lucide="message-square" style="width: 1.25rem; height: 1.25rem;"></i>
+                        المساعد الذكي
+                    </button>
+                    
+                </nav>
+
+                <div class="user-profile">
+                    <div class="user-info">
+                        <div class="avatar">
+                            <i data-lucide="user" style="width: 1.5rem; height: 1.5rem;"></i>
+                        </div>
+                        <div style="flex: 1; min-width: 0;">
+                            <p id="user-display-name" class="text-sm font-bold" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"></p>
+                            <p id="user-display-email" class="text-xs text-muted" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"></p>
+                        </div>
+                    
+                        <button id="open-profile-btn" type="button" title="عرض الملف الشخصي"
+                            style="background: transparent; border: none; cursor: pointer; color: var(--primary); padding: 0.25rem;">
+                            <i data-lucide="eye" style="width: 1rem; height: 1rem;"></i>
+                        </button>
+                    </div>
+                    <button class="btn btn-logout logout-btn" type="button"
+                    style="display:flex; align-items:center; gap:6px;">
+                    
+                    <i data-lucide="log-out" style="width: 1rem; height: 1rem;"></i>
+                    <span>تسجيل الخروج</span>
+
+                </button>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="main-area">
+                <header class="header">
+                    <h2 id="page-title">لوحة التحكم</h2>
+                    <button id="open-modal-btn" type="button" class="btn btn-primary">
+                        <i data-lucide="plus" style="width: 1.25rem; height: 1.25rem;"></i>
+                        تقديم جديد
+                    </button>
+                </header>
+
+                <div class="content-padding">
+                    <!-- Dashboard View -->
+                    <div id="dashboard-view" class="fade-in">
+                        <div class="grid grid-3">
+                            <div class="stat-card blue">
+                                <div class="stat-icon"><i data-lucide="briefcase"></i></div>
+                                <div>
+                                    <p class="text-sm text-muted">إجمالي التقديمات</p>
+                                    <p id="stat-total" class="font-bold" style="font-size: 1.5rem;">0</p>
+                                </div>
+                            </div>
+                            <div class="stat-card emerald">
+                                <div class="stat-icon"><i data-lucide="shield-check"></i></div>
+                                <div>
+                                    <p class="text-sm text-muted">موثوقة</p>
+                                    <p id="stat-trusted" class="font-bold" style="font-size: 1.5rem;">0</p>
+                                </div>
+                            </div>
+                            <div class="stat-card rose">
+                                <div class="stat-icon"><i data-lucide="shield-alert"></i></div>
+                                <div>
+                                    <p class="text-sm text-muted">غير موثوقة</p>
+                                    <p id="stat-untrusted" class="font-bold" style="font-size: 1.5rem;">0</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="applications-view" class="fade-in" style="display: none;">
+    
+                        <div style="margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; flex-wrap: nowrap;">
+
+                            <div style="position: relative; width: 320px; max-width: 100%; flex: 1;">
+                                <input
+                                    id="applications-search"
+                                    class="input"
+                                    type="text"
+                                    placeholder="البحث عن تقديم..."
+                                    style="width: 100%; padding-left: 2.5rem;"
+                                >
+                                <i data-lucide="search"
+                                   style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); width: 1rem; height: 1rem; color: #94a3b8;">
+                                </i>
+                            </div>
+                        
+                            <div style="position: relative; flex-shrink: 0;">
+                                <button
+                                    id="filter-toggle-btn"
+                                    type="button"
+                                    class="btn"
+                                    style="background: white; border: 1px solid #e2e8f0; padding: 0.75rem; border-radius: 0.75rem; display: flex; align-items: center; justify-content: center;"
+                                >
+                                    <i data-lucide="list-filter" style="width: 1rem; height: 1rem;"></i>
+                                </button>
+                                <div
+                                id="status-filter-menu"
+                                style="
+                                    display:none;
+                                    position:absolute;
+                                    top:110%;
+                                    left:0;
+                                    background:white;
+                                    border:1px solid #e2e8f0;
+                                    border-radius:14px;
+                                    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
+                                    padding:12px;
+                                    z-index:1000;
+                                    min-width: 180px;
+                                "
+                            >
+                                <label style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 6px; cursor:pointer; white-space:nowrap;">
+                                    <span>قيد المراجعة</span>
+                                    <input type="checkbox" value="Pending" class="status-filter">
+                                </label>
+                            
+                                <label style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 6px; cursor:pointer; white-space:nowrap;">
+                                    <span>مقابلة</span>
+                                    <input type="checkbox" value="Interview" class="status-filter">
+                                </label>
+                            
+                                <label style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 6px; cursor:pointer; white-space:nowrap;">
+                                    <span>مقبول</span>
+                                    <input type="checkbox" value="Accepted" class="status-filter">
+                                </label>
+                            
+                                <label style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 6px; cursor:pointer; white-space:nowrap;">
+                                    <span>مرفوض</span>
+                                    <input type="checkbox" value="Rejected" class="status-filter">
+                                </label>
+                            </div>
+                            </div>
+                        
+                        </div>
+                                        
+                        <div id="apps-list" class="grid grid-2">
+                            <!-- App cards injected here -->
+                        </div>
+                    
+                    </div>
+                    <!-- Chat View -->
+                    <div id="chat-view" class="fade-in" style="display: none;">
+                        <div class="chat-container">
+                            <div class="chat-messages" id="chat-messages-container">
+                                <!-- Messages injected here -->
+                            </div>
+                            <form id="chat-form" class="chat-footer">
+                                <input name="chatInput" placeholder="اسأل عن تقديماتك..." class="input" style="flex: 1; background: #f8fafc;">
+                                <button type="submit" class="btn btn-primary" style="padding: 0.5rem;">
+                                    <i data-lucide="send" style="width: 1.25rem; height: 1.25rem; transform: rotate(180deg);"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+        <div id="profile-modal" style="display:none; position: fixed; inset: 0; background: rgba(15,23,42,0.35); z-index: 999; align-items: center; justify-content: center;">
+            <div style="background: white; width: 400px; border-radius: 1rem; padding: 1.5rem;">
+                
+                <h3 style="margin-bottom: 1rem;">الملف الشخصي</h3>
+        
+                <div id="profile-message" style="display:none; font-size:0.85rem; margin-bottom:0.5rem;"></div>
+        
+                <div class="form-group">
+                    <label>الاسم</label>
+                    <input id="profile-name-input" class="input">
+                </div>
+        
+                <div class="form-group">
+                    <label>البريد الإلكتروني</label>
+                    <input id="profile-email-input" class="input" readonly>
+                </div>
+        
+                <button id="save-profile-btn" class="btn btn-primary" style="width:100%; margin-top:1rem;">
+                    تحديث
+                </button>
+        
+                <button id="close-profile-btn" class="btn" style="width:100%; margin-top:0.5rem;">
+                    إغلاق
+                </button>
+            </div>
+        </div>
+        <!-- Modal -->
+        <div id="add-app-modal" class="modal-overlay fade-in" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>إضافة تقديم جديد</h3>
+                    <button id="close-modal-btn" type="button" style="background: transparent; border: none; cursor: pointer; color: #94a3b8;">
+                        <i data-lucide="x-circle" style="width: 1.5rem; height: 1.5rem;"></i>
+                    </button>
+                </div>
+                <form id="add-app-form" class="modal-body" style="text-align: right;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                        <div class="form-group">
+                            <label class="label">اسم الشركة <span style="color: #ef4444;">*</span></label>
+                            <input name="companyName" required class="input" placeholder="مثال: جوجل">
+                        </div>
+                        <div class="form-group">
+                            <label class="label">المسمى الوظيفي <span style="color: #ef4444;">*</span></label>
+                            <input name="position" required class="input" placeholder="مثال: مهندس برمجيات">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="label">تاريخ التقديم <span style="color: #ef4444;">*</span></label>
+                        <input type="date" name="date" required class="input" id="app-date-input">
+                    </div>
+                    <div class="form-group">
+                        <label class="label">نوع المصدر <span style="color: #ef4444;">*</span></label>
+                        <div style="display: flex; gap: 1rem; margin-bottom: 0.5rem;">
+                            <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                                <input type="radio" name="sourceType" value="link" checked onchange="toggleSourceInput(this.value)">
+                                <span>رابط</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                                <input type="radio" name="sourceType" value="video" onchange="toggleSourceInput(this.value)">
+                                <span>فيديو</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div id="link-input-group" class="form-group">
+                        <label class="label">رابط التقديم <span style="color: #ef4444;">*</span></label>
+                        <input name="sourceLink" class="input" placeholder="رابط لينكد إن أو الموقع الرسمي">
+                    </div>
+                    <div id="video-input-group" class="form-group" style="display: none;">
+                        <label class="label">رفع فيديو التقديم <span style="color: #ef4444;">*</span></label>
+                        <input type="file" name="sourceVideo" id="sourceVideo" class="input" accept="video/*" style="padding: 0.4rem;">
+                        <p class="text-xs text-muted" style="margin-top: 0.25rem;">الحد الأقصى: 50 ميجابايت</p>
+                    </div>
+                    <div class="form-group">
+                        <label class="label">نبذة بسيطة</label>
+                        <textarea name="description" rows="3" class="textarea" placeholder="عن ماذا تتحدث هذه الوظيفة؟"></textarea>
+                    </div>
+                    <button type="submit" id="add-app-submit-btn" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 0.75rem; margin-top: 1rem;">
+                        رفع التقديم
+                    </button>
+                    <div id="add-app-error" style="display: none; color: #ef4444; font-size: 0.875rem; margin-top: 0.5rem; text-align: right;"></div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <script>
+        function toggleSourceInput(type) {
+            const linkGroup = document.getElementById('link-input-group');
+            const videoGroup = document.getElementById('video-input-group');
+            const linkInput = linkGroup.querySelector('input');
+            const videoInput = videoGroup.querySelector('input');
+
+            if (type === 'link') {
+                linkGroup.style.display = 'block';
+                videoGroup.style.display = 'none';
+                linkInput.required = true;
+                videoInput.required = false;
+            } else {
+                linkGroup.style.display = 'none';
+                videoGroup.style.display = 'block';
+                linkInput.required = false;
+                videoInput.required = true;
+            }
+        }
+
+        window.addEventListener('error', function(e) {
+            console.error('Runtime error:', e.error);
+            setTimeout(() => {
+                const app = document.getElementById('app');
+                if (app && app.innerText.trim() === '') {
+                    app.innerHTML = '<div style="padding: 20px; color: #ef4444; text-align: center;">' +
+                        '<h3>عذراً، حدث خطأ أثناء تشغيل التطبيق.</h3>' +
+                        '<p>' + e.message + '</p>' +
+                        '</div>';
+                }
+            }, 2000);
+        });
+    </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script type="module" src="/src/main.js"></script>
+</body>
+</html>

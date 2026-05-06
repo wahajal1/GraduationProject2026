@@ -1,0 +1,12 @@
+.env
+__pycache__/
+*.pyc
+node_modules/
+venv/
+
+*.pth
+*.pkl
+*.mp4
+dataset/
+Deepfakes/
+original/
